@@ -107,7 +107,7 @@
   };
   if (dial) { dial.addEventListener('input', fit); fit(); }
 
-  /* ---- pilot form: saves the lead (Netlify Forms), then offers WhatsApp; WhatsApp is the fallback ---- */
+  /* ---- pilot form: saves the lead (Formspree if data-formspree is set, else Netlify Forms), then offers WhatsApp; WhatsApp is the fallback ---- */
   const form = $('#lead'), status = $('#status');
   const btn = form.querySelector('button[type=submit]');
   const clean = (v) => String(v || '').replace(/\s+/g, ' ').trim();
@@ -133,7 +133,17 @@
     Object.entries(d).forEach(([k, v]) => body.set(k, v));
     btn.disabled = true; btn.setAttribute('aria-busy', 'true'); status.textContent = 'Sending...';
     try {
-      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+      const fs = form.dataset.formspree;
+      let r;
+      if (fs) {
+        // Formspree (works on any host): JSON in, JSON out
+        body.delete('form-name'); body.delete('bot-field'); body.delete('subject');
+        body.set('_subject', 'New ZaikaView pilot lead: ' + d.business);
+        r = await fetch(fs, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams(body) });
+      } else {
+        // Netlify Forms (only on Netlify); on other hosts this fails and the WhatsApp fallback shows
+        r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+      }
       if (!r.ok) throw new Error(r.status);
       form.reset();
       status.textContent = 'Thanks, ' + d.name + '. We will contact you within one working day. ';

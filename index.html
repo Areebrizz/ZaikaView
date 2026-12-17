@@ -61,9 +61,9 @@
 
       <figure class="hero__visual" id="demo">
         <div class="stage" id="stage">
-          <img class="stage__poster" id="poster" src="media/plate-poster.webp" width="600" height="600" alt="White porcelain dinner plate on a walnut cafe table" fetchpriority="high">
-          <model-viewer id="mv" data-src="media/plate-27cm.glb"
-            alt="A 27 centimetre porcelain plate in 3D. Drag to turn it, or place it on your own table."
+          <img class="stage__poster" id="poster" src="media/plate-poster.webp" width="600" height="600" alt="A cheeseburger on a white porcelain dinner plate, on a walnut cafe table" fetchpriority="high">
+          <model-viewer id="mv" data-src="media/plate-burger.glb"
+            alt="A demo cheeseburger on a 27 centimetre porcelain plate, in 3D. Drag to turn it, or place it on your own table."
             ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
             camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none"
             field-of-view="30deg" camera-orbit="15deg 65deg 0.75m" min-camera-orbit="auto 40deg 0.3m" max-camera-orbit="auto 80deg 1.2m"
@@ -77,9 +77,11 @@
           <span class="stage__hint" aria-hidden="true">Drag to turn</span>
           <div class="qr" id="qrbox" hidden>
             <div class="qr__code" id="qr" role="img" aria-label="QR code that opens this page on your phone"></div>
-            <p>On a laptop? Scan with your phone to put the plate on your own table.</p>
+            <p>On a laptop? Scan with your phone to put the burger on your own table.</p>
           </div>
-      </div>
+        </div>
+        <figcaption class="stage__cap">Demo dish: a cheeseburger modelled for this page. Your menu uses scans of your own food.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -194,7 +196,7 @@
         <p class="lead">We scan two best sellers and run a two-week pilot at no cost.</p>
         <p class="pilot__call">Or message us: <a class="wa-link" href="https://wa.me/923238177564?text=Hi%20ZaikaView%2C%20I%27d%20like%20a%20free%20AR%20menu%20pilot" rel="noopener">WhatsApp +92 323 8177564</a></p>
       </div>
-      <form class="form" id="lead" name="pilot-lead" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+      <form class="form" id="lead" name="pilot-lead" method="POST" action="/" data-formspree="" data-netlify="true" netlify-honeypot="bot-field" novalidate>
         <input type="hidden" name="form-name" value="pilot-lead">
         <input type="hidden" name="subject" value="New ZaikaView pilot lead (%{submissionId})">
         <p class="hp" aria-hidden="true"><label>Leave this empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
