@@ -12,4 +12,4 @@ Plain static site, no build step: `index.html`, `style.css` (+ `tokens.css`, `ba
 
 ## Credits and licences
 
-Pictures and the 3D plate are ZaikaView's own. Bodoni Moda and Geist: SIL Open Font License. model-viewer: BSD-3-Clause (Google). GSAP 3.13: GSAP standard licence (free for commercial use). qrcode-generator: MIT.
+Pictures and the 3D plate are ZaikaView's own. Rethink Sans and Hanken Grotesk: SIL Open Font License. model-viewer: BSD-3-Clause (Google). GSAP 3.13: GSAP standard licence (free for commercial use). qrcode-generator: MIT.

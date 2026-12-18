@@ -1,10 +1,16 @@
 /* Motion plan
- * On load: the hero's head, line and actions rise once; when the 3D plate is ready the poster fades out and the
- *   27 cm guide draws from its centre, so the first thing that moves is the claim (true size).
- * On scroll: desktop only, the workflow pins for two screens and steps through scan, build, see; the large figure
- *   on the left changes with the step. Nothing else is tied to scroll.
- * On input: drag turns the plate; the dish dial picks the plan and lights its row; questions open; buttons press.
- * Reduced motion: no entrance, no pin, the guide is drawn at rest, every step is shown at full strength.
+ * On load: the hero panel sits at 90% of the screen with rounded corners; eyebrow, headline, line and buttons rise once.
+ *   A phone peeks in under a QR table card, so the first scroll has an obvious reason.
+ * On scroll (hero pinned for about one screen on desktop; the stage pinned on phones), one scrubbed timeline:
+ *   build  0-34%  the panel opens to full width; the phone rises over the QR card, the scan line sweeps, the
+ *                 brand corners lock on, the screen flashes.
+ *   breathe 34-62% the phone drops away, the card settles at the back of the table, the burger rises onto the
+ *                 plate as the camera tilts down from above; the 27 cm guide draws.
+ *   resolve 62-100% the dish turns to its rest angle; the AR button and "drag to turn" appear.
+ *   The three beats in the text fill as progress bars, so the reader always knows where they are.
+ * On input: dragging the dish hands the camera to the visitor (scroll stops steering it); AR opens on phones;
+ *   the dish dial picks the plan; questions open; buttons press.
+ * Reduced motion, no GSAP or no JS: nothing pins or moves; the finished scene shows, the dish is draggable.
  */
 {
   const WA = '923238177564';
@@ -14,71 +20,95 @@
 
   const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 
-  /* ---- the 3D plate: poster first, the viewer loads when the stage is near ---- */
-  const stage = $('#stage'), mv = $('#mv'), guide = $('#guide');
-  let started = false;
-  const showGuide = () => guide.classList.add('is-drawn');
+  /* ---- the 3D dish: poster first, the viewer loads once the page is idle ---- */
+  const hero = $('#hero'), panel = $('#panel'), stage = $('#stage'), mv = $('#mv');
   const arBtn = mv.querySelector('[slot="ar-button"]');
   const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
-  // until the viewer says AR is possible, the AR button stays out of the tab order
-  arBtn.hidden = true;
+  let loaded = false, userTook = false, started = false;
+  arBtn.hidden = true; // stays out of the tab order until AR is possible
   const start = () => {
-    if (started) return; started = true;
-    if (!hasGL) { stage.classList.add('is-still'); showGuide(); return; }
+    if (started || !hasGL) return; started = true;
     const arCheck = () => { if (mv.canActivateAR) arBtn.hidden = false; };
-    mv.addEventListener('load', () => { arCheck(); setTimeout(arCheck, 1500); }, { once: true });
-    mv.addEventListener('load', () => { stage.classList.add('is-live'); showGuide(); }, { once: true });
-    mv.addEventListener('error', showGuide, { once: true });
-    mv.setAttribute('src', window.ZV_PLATE || mv.dataset.src);
+    mv.addEventListener('load', () => { loaded = true; stage.classList.add('is-live'); arCheck(); setTimeout(arCheck, 1500); applyCam(); }, { once: true });
+    mv.addEventListener('camera-change', (e) => { if (e.detail && e.detail.source === 'user-interaction') userTook = true; });
+    mv.setAttribute('src', mv.dataset.src);
     const s = document.createElement('script'); s.type = 'module'; s.src = 'vendor/model-viewer.min.js';
-    s.onerror = showGuide; document.head.appendChild(s);
+    document.head.appendChild(s);
   };
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { io.disconnect(); (window.requestIdleCallback || setTimeout)(start, { timeout: 1200 }); }
-    }, { rootMargin: '200px' });
-    io.observe(stage);
-  } else start();
+  (window.requestIdleCallback || setTimeout)(start, { timeout: 900 });
   stage.addEventListener('pointerdown', start, { once: true });
-  setTimeout(showGuide, 2500);
 
-  /* ---- desktop: a QR so an owner on a laptop can open the page on a phone ---- */
-  // skipped inside a frame (a preview), where the address is the frame's and would not open on a phone
-  if (matchMedia('(min-width: 61rem)').matches && location.protocol.startsWith('http') && window.self === window.top) {
-    addEventListener('load', () => {
-      const s = document.createElement('script'); s.src = 'vendor/qrcode.js';
-      s.onload = () => {
-        try {
-          const q = qrcode(0, 'M'); q.addData(location.href.split('#')[0]); q.make();
-          $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-          $('#qrbox').hidden = false;
-        } catch (e) { /* no QR, the page still works */ }
-      };
-      document.head.appendChild(s);
-    });
-  }
-
-  /* ---- workflow: pinned on desktop ---- */
-  const how = $('#how'), figs = $$('.how__fig'), steps = $$('.how__step');
-  const setStep = (i) => {
-    figs.forEach((f, k) => f.classList.toggle('is-on', k === i));
-    steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
+  // the camera the scroll steers; at rest it is the model-viewer default (15deg 65deg)
+  const cam = { theta: 15, phi: 65 };
+  const applyCam = () => {
+    if (!loaded || userTook) return;
+    mv.cameraOrbit = `${cam.theta.toFixed(2)}deg ${cam.phi.toFixed(2)}deg 0.75m`;
+    mv.jumpCameraToGoal();
   };
-  const pinWorkflow = () => {
+
+  /* ---- the scan story ---- */
+  const stepEl = $('#step'), plabel = $('#plabel'), phone = $('#phone'), beats = $$('.beat');
+  const steps = [['01', 'Scan the table QR'], ['02', 'The dish appears at true size'], ['03', 'Drag to turn it']];
+  let lastStep = 2, lastLabel = '';
+  const setProgress = (p) => {
+    const bounds = [0, 0.34, 0.62, 1];
+    beats.forEach((b, i) => {
+      const k = Math.min(1, Math.max(0, (p - bounds[i]) / (bounds[i + 1] - bounds[i])));
+      b.style.setProperty('--b', k.toFixed(3));
+      b.classList.toggle('is-on', p >= bounds[i] - 0.001);
+    });
+    const i = p < 0.34 ? 0 : p < 0.62 ? 1 : 2;
+    if (i !== lastStep) { lastStep = i; stepEl.firstChild.textContent = steps[i][0]; stepEl.lastChild.textContent = steps[i][1]; }
+    const label = p < 0.27 ? 'Point at the QR on the table' : 'Menu found. Opening the dish';
+    if (label !== lastLabel) { lastLabel = label; plabel.textContent = label; phone.classList.toggle('is-locked', p >= 0.27); }
+    stage.classList.toggle('is-rest', p > 0.9);
+  };
+
+  const story = () => {
     if (reduce || !window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
+    hero.classList.add('is-seq');
+    const pv = { s: 0.9, r: 28 };
+    const setPanel = () => { panel.style.setProperty('--hs', pv.s.toFixed(4)); panel.style.setProperty('--hr', pv.r.toFixed(1) + 'px'); };
+    setPanel();
+
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onUpdate: () => { applyCam(); setProgress(tl.progress()); } });
+    // build
+    tl.fromTo('#tent', { xPercent: -117, yPercent: 48, scale: 1.3 }, { xPercent: -117, yPercent: 48, scale: 1.3, duration: 0.001 }, 0)
+      .fromTo('#phone', { autoAlpha: 1, xPercent: -50, yPercent: -18 }, { yPercent: -128, duration: 0.18, ease: 'power2.out' }, 0)
+      .fromTo('#scanline', { autoAlpha: 0, top: '0%' }, { autoAlpha: 1, duration: 0.02 }, 0.13)
+      .to('#scanline', { top: '100%', duration: 0.07, ease: 'power1.inOut' }, 0.14)
+      .to('#scanline', { top: '0%', duration: 0.07, ease: 'power1.inOut' }, 0.21)
+      .fromTo('#pview', { scale: 1.12 }, { scale: 1.04, duration: 0.05, ease: 'power3.out' }, 0.26)
+      .to('#scanline', { autoAlpha: 0, duration: 0.02 }, 0.28)
+      .fromTo('#flash', { opacity: 0 }, { opacity: 0.9, duration: 0.02 }, 0.31)
+      .to('#flash', { opacity: 0, duration: 0.04 }, 0.33)
+    // breathe
+      .to('#phone', { yPercent: -18, autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0.35)
+      .to('#tent', { xPercent: 0, yPercent: 0, scale: 1, duration: 0.14, ease: 'power2.inOut' }, 0.37)
+      .fromTo('#dish', { autoAlpha: 0, scale: 0.84, yPercent: 7 }, { autoAlpha: 1, scale: 1, yPercent: 0, duration: 0.18, ease: 'power3.out' }, 0.4)
+      .fromTo(cam, { phi: 26, theta: -150 }, { phi: 65, duration: 0.2, ease: 'power2.out' }, 0.4)
+      .fromTo('.guide__line', { scaleX: 0 }, { scaleX: 1, duration: 0.08, ease: 'power3.out' }, 0.54)
+      .fromTo('.guide__label', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power3.out' }, 0.58)
+    // resolve
+      .to(cam, { theta: 15, duration: 0.42, ease: 'power1.inOut' }, 0.58);
+
     ScrollTrigger.matchMedia({
-      '(min-width: 61rem) and (min-height: 700px)': () => {
-        how.classList.add('is-pinned');
-        const st = ScrollTrigger.create({
-          trigger: how, start: 'top top+=73', end: '+=' + Math.round(innerHeight * 1.4), pin: true, pinSpacing: true,
-          onUpdate: (self) => setStep(Math.min(2, Math.floor(self.progress * 3)))
-        });
-        return () => { st.kill(); how.classList.remove('is-pinned'); setStep(0); };
+      '(min-width: 61rem) and (min-height: 620px)': () => {
+        const op = gsap.to(pv, { s: 1, r: 0, ease: 'none', onUpdate: setPanel, scrollTrigger: { trigger: hero, start: 'top top+=72', end: () => '+=' + Math.round(innerHeight * 0.45), scrub: 0.4 } });
+        const st = ScrollTrigger.create({ trigger: hero, start: 'top top+=72', end: () => '+=' + Math.round(innerHeight * 1.15), pin: true, scrub: 0.6, animation: tl });
+        return () => { op.scrollTrigger.kill(); op.kill(); st.kill(); };
+      },
+      '(max-width: 60.99rem), (max-height: 619px)': () => {
+        const op = gsap.to(pv, { s: 1, r: 0, ease: 'none', onUpdate: setPanel, scrollTrigger: { trigger: hero, start: 'top top+=64', end: '+=260', scrub: 0.4 } });
+        const st = ScrollTrigger.create({ trigger: '#demo', start: 'top top+=76', end: () => '+=' + Math.round(innerHeight * 0.75), pin: true, pinType: 'transform', scrub: 0.5, animation: tl });
+        return () => { op.scrollTrigger.kill(); op.kill(); st.kill(); };
       }
     });
+    setProgress(0);
   };
-  const ready = () => { pinWorkflow(); document.documentElement.dataset.motion = reduce ? 'reduced' : 'ready'; };
+
+  const ready = () => { story(); document.documentElement.dataset.motion = reduce ? 'reduced' : 'ready'; };
   if (document.readyState === 'complete') ready(); else addEventListener('load', ready);
 
   /* ---- before and after: label cells for the phone layout ---- */
