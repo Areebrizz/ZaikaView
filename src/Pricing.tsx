@@ -8,8 +8,8 @@ type Plan = { n: string; name: string; price: string; priceNote?: string; monthl
 
 const PLANS: Plan[] = [
   { n: '01', name: 'Free Pilot', price: 'Rs 0', tag: 'Try it on 2 dishes', features: ['2 dishes in 3D + AR', '1 QR table card', '2-week pilot', 'No app needed'], cta: 'Start Free Pilot' },
-  { n: '02', name: 'Growth', price: 'Rs 25,000', priceNote: 'setup', monthly: '+ Rs 5,000 / month', tag: 'For cafes ready to go full menu', features: ['Up to 30 dishes in 3D + AR', 'Full menu QR cards', 'Update dishes anytime', 'WhatsApp support'], cta: 'Book Growth Plan', solid: true, featured: true },
-  { n: '03', name: 'Signature', price: 'Rs 50,000 – 60,000', tag: 'For premium restaurants', features: ['Custom 3D + video menu', 'Branded QR design', 'Photoshoot of your dishes', 'Dedicated manager'], cta: 'Talk to Us' },
+  { n: '02', name: 'Growth', price: 'Rs 45,000', priceNote: 'setup', monthly: '+ Rs 8,000 / month', tag: 'For cafes ready to go full menu', features: ['Up to 30 dishes in 3D + AR', 'Full menu QR cards', 'Update dishes anytime', 'WhatsApp support'], cta: 'Book Growth Plan', solid: true, featured: true },
+  { n: '03', name: 'Signature', price: 'Rs 90,000', priceNote: 'setup', monthly: '+ Rs 12,000 / month', tag: 'For premium restaurants', features: ['Custom 3D + video menu', 'Branded QR design', 'Photoshoot of your dishes', 'Dedicated manager'], cta: 'Talk to Us' },
 ];
 
 const Check = () => (
