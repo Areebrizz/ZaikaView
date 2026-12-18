@@ -1,15 +1,40 @@
 # ZaikaView website
 
-Marketing site for ZaikaView: true-size 3D and AR menus for cafes and restaurants. Live at https://zaikaview.vercel.app.
+Marketing site for ZaikaView: true-size 3D and AR menus for cafes and restaurants in Pakistan. Live at https://zaikaview.vercel.app.
 
-Plain static site, no build step: `index.html`, `style.css` (+ `tokens.css`, `base.css`, `fonts.css`), `main.js`, `media/`, `fonts/`, `vendor/`. Libraries and fonts are self-hosted, so the page makes no third-party requests. To preview locally: `python3 -m http.server` in this folder, then open http://localhost:8000 (the 3D viewer and QR need http, not file://).
+One page, five sections: hero (animated QR scan on a cafe table), How it works, For restaurants, Pricing, and Book a free pilot (form that hands off to WhatsApp) with the footer.
+
+Built with Vite, React, Tailwind CSS v4, GSAP (ScrollTrigger) and Framer Motion. Fonts (Anton, Inter) are self-hosted through Fontsource, so the page makes no third-party requests.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # local preview at http://localhost:5173
+npm run build    # production build in dist/
+```
+
+Vercel builds it with `npm run build` and serves `dist/` (see `vercel.json`).
+
+## Where things live
+
+| What | File |
+| --- | --- |
+| Hero, scan animation, dish list | `src/Hero.tsx` |
+| How it works | `src/HowItWorks.tsx` |
+| For restaurants | `src/ForRestaurants.tsx` |
+| Pricing plans and prices | `src/Pricing.tsx` (the `PLANS` list) |
+| Free pilot form, WhatsApp number, footer | `src/Pilot.tsx` (`WA_NUMBER`) |
+| Colours and fonts | `src/index.css` (`@theme`) |
+| Dish photos | `public/dishes/*.webp` |
 
 ## Things to update
 
-- **Dish scans.** The 3D demo is a modelled cheeseburger on the real 27 cm plate (`media/plate-burger.glb`), labelled on the page as a demo dish. It was built for this site, so there is no third-party licence. Swap in scans of real dishes when you have them: put the `.glb` in `media/`, point `data-src` on `<model-viewer>` at it, and replace `media/plate-poster.webp` (the still shown before 3D loads, rendered at the same camera). The bare plate is kept as `media/plate-27cm.glb`.
-- **Domain.** `og:image`, `og:url` and `canonical` point at zaikaview.vercel.app. Change them if a custom domain is added.
-- **Lead form.** To save leads on Vercel, create a free form at formspree.io and paste its endpoint (like `https://formspree.io/f/abcdwxyz`) into `data-formspree=""` on the `<form id="lead">` in `index.html`. Leads then arrive by email and in the Formspree dashboard. Until that is set, the form tries Netlify Forms (which only works on Netlify), and if that fails, it offers WhatsApp with the person's details filled in.
+- **Dish photos.** The three dishes are transparent WebP cut-outs at 1600 px: `public/dishes/biryani.webp`, `karahi.webp` and `zinger.webp`. To swap one, export a transparent image with a little empty space around the plate and save it under the same name. To add or rename a dish, edit `DISHES` at the top of `src/Hero.tsx`.
+- **Photo licences.** The current dish photos were supplied as stock images. Confirm you have the right to use them commercially, or replace them with your own shots.
+- **Lead form.** The form has no backend. It checks the required fields, then opens WhatsApp to +92 323 8177564 with the request filled in; the guest presses Send. Change the number in `src/Pilot.tsx`.
+- **Domain.** `canonical` and `og:` tags in `index.html` point at zaikaview.vercel.app. Change them if a custom domain is added.
 
 ## Credits and licences
 
-Pictures and the 3D plate are ZaikaView's own. Rethink Sans and Hanken Grotesk: SIL Open Font License. model-viewer: BSD-3-Clause (Google). GSAP 3.13: GSAP standard licence (free for commercial use). qrcode-generator: MIT.
+Anton and Inter: SIL Open Font License. GSAP: GSAP standard licence (free for commercial use). Framer Motion, React, Vite, Tailwind CSS, qrcode-generator: MIT.

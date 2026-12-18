@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-coal: #0a0a0a;
+  --color-cream: #fff8ec;
+  --color-cream-2: #cfc6b8;
+  --color-saffron: #ff6b1a;
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+html, body { margin: 0; background: var(--color-coal); color: var(--color-cream); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--color-saffron); outline-offset: 3px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; font-weight: 600; font-size: 15px; letter-spacing: .01em; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color .25s, box-shadow .25s, transform .12s; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--color-saffron); color: #1a0b02; }
+.btn-primary:hover { background: #ff8640; }
+.btn-ghost { color: var(--color-cream); box-shadow: inset 0 0 0 1px rgb(255 248 236 / .3); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--color-cream); }
+
+/* the laser: a hot core line with a soft trailing beam */
+.laser { position: absolute; left: -6%; right: -6%; height: 3px; border-radius: 3px; background: #ffb07a; box-shadow: 0 0 6px 1px #ff6b1a, 0 0 22px 4px rgb(255 107 26 / .75), 0 0 60px 10px rgb(255 107 26 / .35); opacity: 0; will-change: transform, opacity; }
+.laser::before { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 46px; background: linear-gradient(to top, rgb(255 107 26 / .35), transparent); }
+
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--color-cream); background: rgb(10 10 10 / .62); box-shadow: inset 0 0 0 1px rgb(255 248 236 / .18); backdrop-filter: blur(10px); }
+
+@media (prefers-reduced-motion: reduce) { .hiw-spin, .hiw-spin-rev, .hiw-laser { animation: none !important; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* how it works */
+.hiw-laser { opacity: 1; animation: hiw-scan 1.6s cubic-bezier(.6,0,.4,1) infinite; }
+@keyframes hiw-scan { 0% { top: 0; opacity: 0; } 12% { opacity: 1; } 50% { top: 100%; opacity: 1; } 62% { opacity: 0; } 100% { top: 100%; opacity: 0; } }
+.hiw-spin { animation: hiw-rot 28s linear infinite; }
+.hiw-spin-rev { animation: hiw-rot 60s linear infinite reverse; }
+@keyframes hiw-rot { to { rotate: 360deg; } }
+.hiw-static .hiw-num { color: var(--color-saffron); -webkit-text-stroke-color: var(--color-saffron); }
+.hiw-static .hiw-node { background: var(--color-saffron); transform: none; }
+.hiw-static .hiw-laser { animation: none; top: 46%; }
+
+/* pilot form slider */
+.pl-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; outline: none; }
+.pl-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--color-saffron); border: 4px solid #1a1a1a; box-shadow: 0 0 0 1px var(--color-saffron), 0 0 16px rgb(255 107 26 / .7); cursor: grab; }
+.pl-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--color-saffron); border: 4px solid #1a1a1a; box-shadow: 0 0 0 1px var(--color-saffron), 0 0 16px rgb(255 107 26 / .7); cursor: grab; }
+.pl-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-cream), 0 0 16px rgb(255 107 26 / .7); }
